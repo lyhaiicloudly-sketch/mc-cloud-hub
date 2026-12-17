@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MC Cloud Hub</title>
+  <style>
+    :root {
+      --bg: #050507;
+      --surface: #121218;
+      --surface-2: #1b1b24;
+      --border: #2a2a38;
+      --primary: #9370f8;
+      --primary-hover: #a688fa;
+      --primary-soft: rgba(147, 112, 248, 0.16);
+      --text: #f5f5f7;
+      --muted: #a1a1b5;
+      --danger: #f05d6c;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      position: relative;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    /* Header pill */
+    .header-pill {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .header-pill:active {
+      opacity: 0.88;
+    }
+
+    /* Lock screen */
+    .lock-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .lock-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .lock-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .lock-sub {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      text-align: center;
+    }
+
+    .btn-primary:active {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      text-align: center;
+    }
+
+    .btn-secondary:active {
+      opacity: 0.85;
+    }
+
+    .error-text {
+      color: var(--danger);
+      font-size: 13px;
+      min-height: 18px;
+    }
+
+    /* Home view */
+    .home-top {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+    }
+
+    .pill-top-right {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .home-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 40px 10px 54px;
+      text-align: center;
+    }
+
+    .home-title {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .btn-play-launcher {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 24px;
+      padding: 20px 44px;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(147, 112, 248, 0.3);
+    }
+
+    .btn-play-launcher:active {
+      transform: scale(0.98);
+    }
+
+    /* Launcher select cards */
+    .launcher-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .launcher-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      color: var(--text);
+      transition: 0.15s ease;
+    }
+
+    .launcher-card.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .launcher-card .name {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .launcher-card .sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .launcher-card.selected .sub {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .action-panel {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .link-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .hint-text {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Hub menu */
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .menu-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .menu-card:active {
+      border-color: var(--primary);
+    }
+
+    .menu-card .title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .menu-card .desc {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 700;
+      min-width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+    }
+
+    .bottom-left-cta {
+      margin-top: auto;
+      padding-top: 24px;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .pill-cta {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Category list & empty state */
+    .empty-state {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--text);
+      font-size: 18px;
+      padding: 40px 16px;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 90px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .item-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .item-name {
+      font-size: 15px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .version-tag {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid rgba(147, 112, 248, 0.35);
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .version-tag.none {
+      background: var(--surface-2);
+      color: var(--muted);
+      border-color: var(--border);
+    }
+
+    .item-link {
+      font-size: 13px;
+      color: var(--primary);
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .btn-small {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-small.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-small.danger {
+      color: var(--danger);
+      border-color: rgba(240, 93, 108, 0.35);
+    }
+
+    .fab {
+      position: fixed;
+      right: max(18px, calc(50% - 222px));
+      bottom: 22px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-size: 24px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(147, 112, 248, 0.4);
+      z-index: 20;
+    }
+
+    .fab.show {
+      display: flex;
+    }
+
+    /* Folder path box */
+    .path-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .path-text {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: var(--primary);
+      word-break: break-all;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal h3 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .sample-link {
+      font-size: 13px;
+      color: var(--primary);
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .quick-versions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-ver {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .chip-ver:active {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 90px;
+      transform: translateX(-50%) translateY(16px);
+      background: #232332;
+      color: #fff;
+      border: 1px solid var(--primary);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s ease;
+      z-index: 90;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- 1. Màn hình khóa mật khẩu -->
+    <section id="view-lock" class="view active">
+      <div class="lock-wrap">
+        <div class="lock-card">
+          <div class="lock-title">MC Cloud Hub</div>
+          <div class="lock-sub">Nhập mật khẩu để truy cập kho launcher, phiên bản, mod, shader và thế giới của bạn.</div>
+          <input id="password-input" type="password" class="input" placeholder="Nhập mật khẩu..." autocomplete="off" />
+          <div id="lock-error" class="error-text"></div>
+          <button class="btn-primary" onclick="unlockApp()">Mở khóa</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Màn hình chính -->
+    <section id="view-home" class="view">
+      <div class="home-top">
+        <button class="pill-top-right" onclick="openView('hub')">mod, shader ,map</button>
+      </div>
+      <div class="home-center">
+        <div class="home-title">vào launcher Minecraft của tôi</div>
+        <button class="btn-play-launcher" onclick="openView('launcher-select')">play launcher</button>
+      </div>
+    </section>
+
+    <!-- 3. Màn hình chọn launcher muốn chơi -->
+    <section id="view-launcher-select" class="view">
+      <button class="header-pill" onclick="openView('home')">&lt;- &nbsp;chọn launcher muốn chơi</button>
+
+      <div class="launcher-list">
+        <div id="card-legacy" class="launcher-card" onclick="selectLauncherCard('legacy')">
+          <span class="name">legacy</span>
+          <span class="sub">Hiện link tải Legacy</span>
+        </div>
+        <div id="card-prism" class="launcher-card selected" onclick="selectLauncherCard('prism')">
+          <span class="name">prism</span>
+          <span class="sub">Hiện link tải Prism</span>
+        </div>
+      </div>
+
+      <div class="action-panel">
+        <div id="launcher-link-label" class="panel-label">Link tải Prism Launcher:</div>
+        <div id="launcher-link-value" class="link-box">https://prismlauncher.org/</div>
+
+        <div class="btn-row">
+          <button class="btn-primary" id="btn-launch-protocol" onclick="launchProtocolWithFallback()">
+            Mở thẳng Prism Launcher
+          </button>
+          <button class="btn-secondary" id="btn-open-download" onclick="openDownloadAndCopyPs()">
+            Mở Chrome tải về
+          </button>
+        </div>
+
+        <div class="hint-text" id="launcher-hint">
+          Bấm <b>Mở thẳng</b> sẽ gọi protocol (<code>prismlauncher://</code>). Nếu sau <b>1.5 giây</b> Cloud PC chưa cài sẵn, web tự chuyển sang trang tải và copy sẵn lệnh PowerShell (dán <b>Ctrl + V</b> vào PowerShell nếu tải file .zip).
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Màn hình MC Cloud Hub -->
+    <section id="view-hub" class="view">
+      <button class="header-pill" onclick="openView('home')">&lt;- &nbsp;MC Cloud Hub</button>
+
+      <div class="menu-list">
+        <div class="menu-card" onclick="openCategory('map')">
+          <div>
+            <div class="title">thế giới</div>
+            <div class="desc">Lưu tên, phiên bản &amp; link tải map (saves)</div>
+          </div>
+          <div class="badge" id="count-map">0</div>
+        </div>
+
+        <div class="menu-card" onclick="openCategory('shader')">
+          <div>
+            <div class="title">shader</div>
+            <div class="desc">Lưu gói shader (.zip) &amp; phiên bản</div>
+          </div>
+          <div class="badge" id="count-shader">0</div>
+        </div>
+
+        <div class="menu-card" onclick="openCategory('mod')">
+          <div>
+            <div class="title">mod</div>
+            <div class="desc">Lưu danh sách mod (.jar) &amp; phiên bản</div>
+          </div>
+          <div class="badge" id="count-mod">0</div>
+        </div>
+      </div>
+
+      <div class="bottom-left-cta">
+        <button class="pill-cta" onclick="openView('add-to-game-launcher')">thêm vào trò chơi</button>
+      </div>
+    </section>
+
+    <!-- 5. Màn hình danh sách từng mục: thế giới / shader / mod -->
+    <section id="view-category" class="view">
+      <button class="header-pill" id="category-header" onclick="openView('hub')">&lt;- &nbsp;mod</button>
+      <div id="category-empty" class="empty-state">chưa có mod nào</div>
+      <div id="category-list" class="item-list"></div>
+    </section>
+
+    <!-- 6. Màn hình chọn launcher để thêm vào trò chơi -->
+    <section id="view-add-to-game-launcher" class="view">
+      <button class="header-pill" onclick="openView('hub')">&lt;- &nbsp;thêm vào trò chơi</button>
+      <div class="menu-list">
+        <div class="menu-card" onclick="openLauncherFolders('prism')">
+          <div>
+            <div class="title">prism</div>
+            <div class="desc">Mở đường dẫn thư mục Prism Launcher</div>
+          </div>
+          <span style="color:var(--muted);">&gt;</span>
+        </div>
+        <div class="menu-card" onclick="openLauncherFolders('legacy')">
+          <div>
+            <div class="title">legacy</div>
+            <div class="desc">Mở đường dẫn thư mục Legacy Launcher</div>
+          </div>
+          <span style="color:var(--muted);">&gt;</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Màn hình các thư mục con của launcher (mod / map / shader) -->
+    <section id="view-launcher-folders" class="view">
+      <button class="header-pill" id="launcher-folders-header" onclick="openView('add-to-game-launcher')">&lt;- &nbsp;prism</button>
+      <div class="menu-list">
+        <div class="menu-card" onclick="openFolderDetail('mod')">
+          <div>
+            <div class="title">mod</div>
+            <div class="desc">Thư mục mods (.jar)</div>
+          </div>
+          <div class="badge" id="folder-count-mod">0</div>
+        </div>
+        <div class="menu-card" onclick="openFolderDetail('map')">
+          <div>
+            <div class="title">map</div>
+            <div class="desc">Thư mục saves (thế giới)</div>
+          </div>
+          <div class="badge" id="folder-count-map">0</div>
+        </div>
+        <div class="menu-card" onclick="openFolderDetail('shader')">
+          <div>
+            <div class="title">shader</div>
+            <div class="desc">Thư mục shaderpacks (.zip)</div>
+          </div>
+          <div class="badge" id="folder-count-shader">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Màn hình chi tiết thư mục trong Cloud PC -->
+    <section id="view-folder-detail" class="view">
+      <button class="header-pill" id="folder-detail-title" onclick="openView('launcher-folders')">&lt;- &nbsp;prism / mod</button>
+
+      <div class="path-box">
+        <div class="panel-label">Đường dẫn Windows trên Cloud PC:</div>
+        <div id="target-path" class="path-text"></div>
+        <button class="btn-small primary" style="align-self:flex-start;" onclick="copyTargetPath()">Copy đường dẫn</button>
+      </div>
+
+      <div id="folder-empty" class="empty-state" style="min-height:140px;">Chưa có file nào để chép vào thư mục này</div>
+      <div id="folder-items" class="item-list"></div>
+    </section>
+
+  </div>
+
+  <!-- Nút tròn tím thêm mới (FAB) -->
+  <button id="fab-add" class="fab" onclick="openAddModal()" title="Thêm mục mới">+</button>
+
+  <!-- Modal thêm mod / shader / map (kèm mục phiên bản) -->
+  <div id="add-modal" class="modal-backdrop" onclick="if(event.target===this) closeAddModal()">
+    <div class="modal">
+      <h3 id="modal-title">Thêm mục mới</h3>
+      <div id="modal-download-label" class="panel-label">Link tải gợi ý:</div>
+      <a id="modal-sample-link" class="sample-link" href="https://modrinth.com/mods" target="_blank" rel="noopener">https://modrinth.com/mods</a>
+
+      <input id="input-name" class="input" type="text" placeholder="Tên file / tên gói..." />
+      <input id="input-version" class="input" type="text" placeholder="Phiên bản (ví dụ:1.20.1 Fabric, 1.21.4)..." />      <div class="quick-versions">
+        <button type="button" class="chip-ver" onclick="setQuickVersion('1.20.1 Fabric')">1.20.1 Fabric</button>
+        <button type="button" class="chip-ver" onclick="setQuickVersion('1.21.1 Fabric')">1.21.1 Fabric</button>
+        <button type="button" class="chip-ver" onclick="setQuickVersion('1.21.4')">1.21.4</button>
+        <button type="button" class="chip-ver" onclick="setQuickVersion('1.20.1 Forge')">1.20.1 Forge</button>
+      </div>
+
+      <input id="input-link" class="input" type="url" placeholder="Dán link tải (không bắt buộc)..." />
+
+      <button class="btn-secondary" onclick="triggerLocalFile()">Mở file máy tính (lấy tên file)</button>
+      <input id="hidden-file-input" type="file" style="display:none;" onchange="onLocalFilePicked(event)" />
+
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeAddModal()">Hủy</button>
+        <button class="btn-primary" onclick="saveItem()">Lưu lại</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SECRET_PASS = "iadiyet_caigidqy098553";
+    const STORAGE_KEY = "mc_cloud_hub_data_v3";
+    const UNLOCK_KEY = "mc_cloud_hub_unlocked";
+
+    const LAUNCHER_META = {
+      prism: {
+        name: "Prism Launcher",
+        downloadUrl: "https://prismlauncher.org/",
+        protocol: "prismlauncher://",
+        psCommand: `$z = Get-ChildItem "$env:USERPROFILE\\Downloads\\Prism*.zip" | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if($z){ Expand-Archive $z.FullName -DestinationPath "$env:USERPROFILE\\Desktop\\PrismLauncher" -Force; Start-Process "$env:USERPROFILE\\Desktop\\PrismLauncher\\prismlauncher.exe" }`
+      },
+      legacy: {
+        name: "Legacy Launcher",
+        downloadUrl: "https://llaun.ch/en",
+        protocol: "legacylauncher://",
+        psCommand: `$f = Get-ChildItem "$env:USERPROFILE\\Downloads\\Legacy*" | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if($f){ if($f.Extension -eq ".zip"){ Expand-Archive $f.FullName -DestinationPath "$env:USERPROFILE\\Desktop\\LegacyLauncher" -Force; Start-Process "$env:USERPROFILE\\Desktop\\LegacyLauncher\\LL.exe" } else { Start-Process $f.FullName } }`
+      }
+    };
+
+    const CATEGORY_META = {
+      mod: {
+        title: "mod",
+        emptyText: "chưa có mod nào",
+        folderLabel: "mod",
+        downloadLabel: "Trang tải mod gợi ý:",
+        sampleUrl: "https://modrinth.com/mods",
+        namePlaceholder: "Ví dụ: sodium-fabric.jar",
+        linkPlaceholder: "https://modrinth.com/mod/..."
+      },
+      shader: {
+        title: "shader",
+        emptyText: "chưa có shader nào",
+        folderLabel: "shader",
+        downloadLabel: "Trang tải shader gợi ý:",
+        sampleUrl: "https://modrinth.com/shaders",
+        namePlaceholder: "Ví dụ: BSL_v8.2.zip",
+        linkPlaceholder: "https://modrinth.com/shader/..."
+      },
+      map: {
+        title: "thế giới",
+        emptyText: "chưa có thế giới nào",
+        folderLabel: "map",
+        downloadLabel: "Trang tải map gợi ý:",
+        sampleUrl: "https://www.curseforge.com/minecraft/worlds",
+        namePlaceholder: "Ví dụ: OneBlock.zip",
+        linkPlaceholder: "https://..."
+      }
+    };
+
+    const PATH_TEMPLATES = {
+      prism: {
+        mod: "%APPDATA%\\PrismLauncher\\instances\\<ten-instance>\\.minecraft\\mods",
+        shader: "%APPDATA%\\PrismLauncher\\instances\\<ten-instance>\\.minecraft\\shaderpacks",
+        map: "%APPDATA%\\PrismLauncher\\instances\\<ten-instance>\\.minecraft\\saves"
+      },
+      legacy: {
+        mod: "%APPDATA%\\.tlauncher\\legacy\\Minecraft\\game\\mods",
+        shader: "%APPDATA%\\.tlauncher\\legacy\\Minecraft\\game\\shaderpacks",
+        map: "%APPDATA%\\.tlauncher\\legacy\\Minecraft\\game\\saves"
+      }
+    };
+
+    let state = loadData();
+    let selectedLauncher = "prism";
+    let currentLauncher = "prism";
+    let currentCategory = "mod";
+    let fallbackTimer = null;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("mc_cloud_hub_data_v2");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            mod: Array.isArray(parsed.mod) ? parsed.mod : [],
+            shader: Array.isArray(parsed.shader) ? parsed.shader : [],
+            map: Array.isArray(parsed.map) ? parsed.map : []
+          };
+        }
+      } catch (e) {}
+      return { mod: [], shader: [], map: [] };
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateCounts();
+    }
+
+    function updateCounts() {
+      document.getElementById("count-map").textContent = state.map.length;
+      document.getElementById("count-shader").textContent = state.shader.length;
+      document.getElementById("count-mod").textContent = state.mod.length;
+
+      document.getElementById("folder-count-map").textContent = state.map.length;
+      document.getElementById("folder-count-shader").textContent = state.shader.length;
+      document.getElementById("folder-count-mod").textContent = state.mod.length;
+    }
+
+    function openView(viewName) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      const target = document.getElementById("view-" + viewName);
+      if (target) target.classList.add("active");
+
+      const fab = document.getElementById("fab-add");
+      if (viewName === "category") {
+        fab.classList.add("show");
+      } else {
+        fab.classList.remove("show");
+      }
+    }
+
+    function unlockApp() {
+      const val = document.getElementById("password-input").value.trim();
+      const err = document.getElementById("lock-error");
+      if (val === SECRET_PASS) {
+        err.textContent = "";
+        sessionStorage.setItem(UNLOCK_KEY, "1");
+        openView("home");
+      } else {
+        err.textContent = "Mật khẩu không đúng!";
+      }
+    }
+
+    document.getElementById("password-input").addEventListener("keydown", e => {
+      if (e.key === "Enter") unlockApp();
+    });
+
+    function selectLauncherCard(key) {
+      selectedLauncher = key;
+      const meta = LAUNCHER_META[key];
+
+      document.getElementById("card-legacy").classList.toggle("selected", key === "legacy");
+      document.getElementById("card-prism").classList.toggle("selected", key === "prism");
+
+      document.getElementById("launcher-link-label").textContent = `Link tải ${meta.name}:`;
+      document.getElementById("launcher-link-value").textContent = meta.downloadUrl;
+      document.getElementById("btn-launch-protocol").textContent = `Mở thẳng ${meta.name}`;
+      document.getElementById("launcher-hint").innerHTML =
+        `Bấm <b>Mở thẳng</b> sẽ gọi protocol (<code>${meta.protocol}</code>). Nếu sau <b>1.5 giây</b> Cloud PC chưa cài sẵn, web tự chuyển sang trang tải và copy sẵn lệnh PowerShell (dán <b>Ctrl + V</b> vào PowerShell nếu tải file .zip).`;
+    }
+
+    function launchProtocolWithFallback() {
+      const meta = LAUNCHER_META[selectedLauncher];
+      let appOpened = false;
+
+      const onBlur = () => { appOpened = true; };
+      window.addEventListener("blur", onBlur, { once: true });
+      document.addEventListener("visibilitychange", function onVis() {
+        if (document.hidden) appOpened = true;
+        document.removeEventListener("visibilitychange", onVis);
+      });
+
+      copyTextSilent(meta.psCommand);
+      showToast(`Đang thử mở ${meta.name}...`);
+      window.location.href = meta.protocol;
+
+      clearTimeout(fallbackTimer);
+      fallbackTimer = setTimeout(() => {
+        window.removeEventListener("blur", onBlur);
+        if (!appOpened) {
+          showToast("Chưa thấy app, đang mở trang tải...");
+          window.open(meta.downloadUrl, "_blank", "noopener");
+        }
+      }, 1500);
+    }
+
+    function openDownloadAndCopyPs() {
+      const meta = LAUNCHER_META[selectedLauncher];
+      copyTextSilent(meta.psCommand);
+      showToast("Đã copy lệnh PowerShell & mở trang tải!");
+      window.open(meta.downloadUrl, "_blank", "noopener");
+    }
+
+    function openCategory(cat) {
+      currentCategory = cat;
+      const meta = CATEGORY_META[cat];
+      document.getElementById("category-header").innerHTML = `&lt;- &nbsp;${meta.title}`;
+      renderCategoryList();
+      openView("category");
+    }
+
+    function renderVersionBadge(version) {
+      const v = (version || "").trim();
+      if (v) {
+        return `<span class="version-tag">Bản ${escapeHtml(v)}</span>`;
+      }
+      return `<span class="version-tag none">Mọi bản / Chưa ghi</span>`;
+    }
+
+    function renderCategoryList() {
+      const meta = CATEGORY_META[currentCategory];
+      const items = state[currentCategory];
+      const emptyEl = document.getElementById("category-empty");
+      const listEl = document.getElementById("category-list");
+
+      emptyEl.textContent = meta.emptyText;
+
+      if (!items.length) {
+        emptyEl.style.display = "flex";
+        listEl.innerHTML = "";
+        return;
+      }
+
+      emptyEl.style.display = "none";
+      listEl.innerHTML = items
+        .map(
+          (item, idx) => `
+          <div class="item-card">
+            <div class="item-head">
+              <div class="item-title-wrap">
+                <div class="item-name">${escapeHtml(item.name)}</div>
+                ${renderVersionBadge(item.version)}
+              </div>
+              <button class="btn-small danger" onclick="deleteItem('${currentCategory}', ${idx})">Xóa</button>
+            </div>
+            ${
+              item.link
+                ? `<a class="item-link" href="${escapeAttr(item.link)}" target="_blank" rel="noopener">${escapeHtml(item.link)}</a>`
+                : `<div style="font-size:12px;color:var(--muted);">Chưa gắn link tải</div>`
+            }
+            <div class="item-actions">
+              ${
+                item.link
+                  ? `<button class="btn-small" onclick="copyText('${escapeJs(item.link)}')">Copy link</button>`
+                  : ""
+              }
+              ${
+                item.version
+                  ? `<button class="btn-small" onclick="copyText('${escapeJs(item.version)}')">Copy bản</button>`
+                  : ""
+              }
+              <button class="btn-small primary" onclick="copyText('${escapeJs(item.name)}')">Copy tên</button>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
+
+    function openLauncherFolders(launcher) {
+      currentLauncher = launcher;
+      document.getElementById("launcher-folders-header").innerHTML = `&lt;- &nbsp;${launcher}`;
+      updateCounts();
+      openView("launcher-folders");
+    }
+
+    function openFolderDetail(cat) {
+      currentCategory = cat;
+      const meta = CATEGORY_META[cat];
+      document.getElementById("folder-detail-title").innerHTML = `&lt;- &nbsp;${currentLauncher} / ${meta.folderLabel}`;
+      document.getElementById("target-path").textContent = PATH_TEMPLATES[currentLauncher][cat];
+
+      const items = state[cat];
+      const emptyEl = document.getElementById("folder-empty");
+      const listEl = document.getElementById("folder-items");
+
+      if (!items.length) {
+        emptyEl.style.display = "flex";
+        listEl.innerHTML = "";
+      } else {
+        emptyEl.style.display = "none";
+        listEl.innerHTML = items
+          .map(
+            item => `
+            <div class="item-card">
+              <div class="item-title-wrap">
+                <div class="item-name">${escapeHtml(item.name)}</div>
+                ${renderVersionBadge(item.version)}
+              </div>
+              ${
+                item.link
+                  ? `<a class="item-link" href="${escapeAttr(item.link)}" target="_blank" rel="noopener">${escapeHtml(item.link)}</a>`
+                  : ""
+              }
+              <div class="item-actions">
+                ${
+                  item.link
+                    ? `<button class="btn-small primary" onclick="copyText('${escapeJs(item.link)}')">Copy link tải</button>`
+                    : `<button class="btn-small primary" onclick="copyText('${escapeJs(item.name)}')">Copy tên file</button>`
+                }
+                ${
+                  item.version
+                    ? `<button class="btn-small" onclick="copyText('${escapeJs(item.version)}')">Copy bản</button>`
+                    : ""
+                }
+                <button class="btn-small" onclick="copyTargetPath()">Copy đường dẫn</button>
+              </div>
+            </div>`
+          )
+          .join("");
+      }
+
+      openView("folder-detail");
+    }
+
+    function copyTargetPath() {
+      copyText(document.getElementById("target-path").textContent);
+    }
+
+    function openAddModal() {
+      const meta = CATEGORY_META[currentCategory];
+      document.getElementById("modal-title").textContent = `Thêm ${meta.title}`;
+      document.getElementById("modal-download-label").textContent = meta.downloadLabel;
+      const sampleEl = document.getElementById("modal-sample-link");
+      sampleEl.href = meta.sampleUrl;
+      sampleEl.textContent = meta.sampleUrl;
+
+      document.getElementById("input-name").placeholder = meta.namePlaceholder;
+      document.getElementById("input-link").placeholder = meta.linkPlaceholder;
+      document.getElementById("input-name").value = "";
+      document.getElementById("input-version").value = "";
+      document.getElementById("input-link").value = "";
+      document.getElementById("add-modal").classList.add("open");
+    }
+
+    function closeAddModal() {
+      document.getElementById("add-modal").classList.remove("open");
+    }
+
+    function setQuickVersion(ver) {
+      document.getElementById("input-version").value = ver;
+      showToast("Đã chọn phiên bản: " + ver);
+    }
+
+    function triggerLocalFile() {
+      document.getElementById("hidden-file-input").click();
+    }
+
+    function onLocalFilePicked(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById("input-name").value = file.name;
+      showToast("Đã lấy tên file: " + file.name);
+    }
+
+    function saveItem() {
+      const name = document.getElementById("input-name").value.trim();
+      const version = document.getElementById("input-version").value.trim();
+      const link = document.getElementById("input-link").value.trim();
+      if (!name) {
+        showToast("Hãy nhập tên trước khi lưu!");
+        return;
+      }
+      state[currentCategory].unshift({ name, version, link });
+      saveData();
+      closeAddModal();
+      renderCategoryList();
+      showToast("Đã lưu vào " + CATEGORY_META[currentCategory].title);
+    }
+
+    function deleteItem(cat, idx) {
+      state[cat].splice(idx, 1);
+      saveData();
+      renderCategoryList();
+      showToast("Đã xóa mục");
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Đã copy vào clipboard!"));
+      } else {
+        copyTextSilent(text);
+        showToast("Đã copy vào clipboard!");
+      }
+    }
+
+    function copyTextSilent(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    function escapeJs(str) {
+      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    updateCounts();
+    if (sessionStorage.getItem(UNLOCK_KEY) === "1") {
+      openView("home");
+    }
+  </script>
+</body>
+</html>
+
